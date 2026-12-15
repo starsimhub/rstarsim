@@ -36,6 +36,8 @@ test_that("R values are passed as a Python user would type them", {
 
   expect_s3_class(par(0.3, bounds = c(0.1, 1)), "starsim.internals.expressions.par")
   expect_equal(reticulate::py_str(peryear(2)), reticulate::py_str(ss$peryear(2L))) # Time and rates are exported
+  expect_equal(months(as.Date("2025-03-01")), base::months(as.Date("2025-03-01"))) # ... as months() is R's for a date
+  expect_equal(reticulate::py_str(months(2)), reticulate::py_str(ss$months(2L)))
   expect_equal(reticulate::py_str(by(age = c(0.8, 0.9))), reticulate::py_str(ss$by(age = c(0.8, 0.9)))) # by() is Starsim's ...
 })
 
@@ -178,7 +180,7 @@ test_that("A class of Starsim's can be defined in R", {
   expect_error(Class("Bad", ss$Module, function(self) NULL), "by name")
 })
 
-test_that("R's math functions, pmin and pmax work in rates, as NumPy's do in Python", {
+test_that("R's math functions work in rates, as NumPy's do in Python", {
   skip_if_no_starsim()
   states("S I R")
   x <- I$frac
@@ -189,12 +191,10 @@ test_that("R's math functions, pmin and pmax work in rates, as NumPy's do in Pyt
   same(ceiling(x), np$ceil(x))
   same(atan(x), np$arctan(x))
   same(round(x, 2), x$round(2L))
-  same(pmin(x, 0.5), np$minimum(x, 0.5))
-  same(pmax(x, 0.1, 0.2), np$maximum(np$maximum(x, 0.1), 0.2))
-  expect_equal(pmin(c(1, 5), c(3, 2)), c(1, 2)) # R's own for numbers
+  expect_error(min(x, 0.5), "np\\$minimum")
   expect_error(cumsum(x), "can't be used in a rate")
   sir <- Disease(
-    infection = Transition(S, I, rate = pmin(2 * sqrt(I$frac) + floor(10 * I$frac) / 100, 0.4)),
+    infection = Transition(S, I, rate = np$minimum(2 * sqrt(I$frac) + floor(10 * I$frac) / 100, 0.4)),
     recovery  = Transition(I, R, dur = 10),
     init = list(I = 0.01) # Given, since a rate that isn't linear in I isn't taken as infection
   )

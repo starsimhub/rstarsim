@@ -69,8 +69,8 @@ with_names <- function(envir, expr) {
 #'   \item \strong{Contacts and interventions:} \code{contacts}, \code{vaccinate}, \code{modify}
 #'   \item \strong{Running:} \code{Sim}, \code{MultiSim}, \code{parallel}, and \code{jit} (see below)
 #'   \item \strong{In rates:} R's math functions of an expression (\code{sqrt(I$frac)}, \code{exp()},
-#'     \code{log()}, \code{floor()}, \code{round()}, \code{atan()}, ...) are NumPy's, as in Python;
-#'     and \code{pmin} and \code{pmax} are \code{np.minimum()} and \code{np.maximum()} (see below)
+#'     \code{log()}, \code{floor()}, \code{round()}, \code{atan()}, ...) are NumPy's, as in Python
+#'     (for the smaller of two values, \code{np$minimum(x, 0.5)}, with \code{np <- reticulate::import("numpy")})
 #' }
 #'
 #' \code{par} is also R's \code{graphics::par()}, which it calls when it is given
@@ -79,8 +79,8 @@ with_names <- function(envir, expr) {
 #' one of Starsim's keywords (\code{value}, \code{bounds}, \code{prior}, ...).
 #' Likewise \code{by} is also R's \code{base::by()}, which it calls when it is given
 #' a function (\code{by(df, df$group, summary)}); otherwise it is Starsim's
-#' (\code{by(age = c(0.8, 0.9, 0.95))}). \code{pmin} and \code{pmax} are R's own unless one of
-#' their arguments is an expression.
+#' (\code{by(age = c(0.8, 0.9, 0.95))}). And \code{months} is also R's \code{base::months()},
+#' which it calls when it is given a date (\code{months(Sys.Date())}).
 #'
 #' \code{jit(sim)} compiles a sim run as an ODE with JAX, as \code{ss.jit(sim)} does in
 #' Python, and returns an R function of its parameters, by name, that returns its results as
@@ -89,7 +89,7 @@ with_names <- function(envir, expr) {
 #' much faster than running a sim for each. It needs JAX (\code{install_starsim(package = "starsim[jax]")}).
 #'
 #' @param ... Arguments, as for the same function in Python.
-#' @param na.rm For \code{pmin} and \code{pmax}, as for R's own.
+#' @param x For \code{months}, the duration, or a date for R's own \code{months()}.
 #'
 #' @return A Starsim object (a Python object, see \code{reticulate}).
 #'
@@ -172,9 +172,13 @@ years <- ss_function("years")
 #' @export
 weeks <- ss_function("weeks")
 
+ss_months <- ss_function("months")
+
 #' @rdname starsim-functions
 #' @export
-months <- ss_function("months")
+months <- function(x, ...) {
+  if (inherits(x, c("Date", "POSIXt"))) base::months(x, ...) else ss_months(x, ...) # base::months() gives a date's month
+}
 
 #' @rdname starsim-functions
 #' @export
@@ -267,35 +271,23 @@ math_expr <- function(x, ...) {
     return(np$log(x) / log(dots[[1]]))
   }
   if (!.Generic %in% names(np_math)) {
-    stop(.Generic, "() can't be used in a rate; the functions of R that can are ", paste0(c(names(np_math), "round", "pmin", "pmax"), "()", collapse = ", "))
+    stop(.Generic, "() can't be used in a rate; the functions of R that can are ", paste0(c(names(np_math), "round"), "()", collapse = ", "))
   }
   np[[np_math[[.Generic]]]](x)
+}
+
+# min() and max() of an expression would be over its values, not of two of them, which is NumPy's minimum() and maximum()
+#' @rawNamespace S3method(Summary, starsim.internals.expressions.Expr, summary_expr)
+#' @noRd
+summary_expr <- function(..., na.rm = FALSE) {
+  fn <- c(min = "minimum", max = "maximum")[.Generic]
+  stop(.Generic, "() can't be used in a rate", if (!is.na(fn)) paste0("; for the ", if (.Generic == "min") "smaller" else "larger", " of two values, use np$", fn, "(x, y), with np <- reticulate::import(\"numpy\")"))
 }
 
 # R's math functions and NumPy's names for them
 np_math <- c(exp = "exp", expm1 = "expm1", log = "log", log2 = "log2", log10 = "log10", log1p = "log1p", sqrt = "sqrt", abs = "absolute",
              sign = "sign", floor = "floor", ceiling = "ceil", trunc = "trunc", sin = "sin", cos = "cos", tan = "tan", asin = "arcsin",
              acos = "arccos", atan = "arctan", sinh = "sinh", cosh = "cosh", tanh = "tanh", asinh = "arcsinh", acosh = "arccosh", atanh = "arctanh")
-
-is_expr <- function(x) {
-  inherits(x, "starsim.internals.expressions.Expr")
-}
-
-#' @rdname starsim-functions
-#' @export
-pmin <- function(..., na.rm = FALSE) {
-  args <- list(...)
-  if (!any(vapply(args, is_expr, logical(1)))) return(base::pmin(..., na.rm = na.rm))
-  Reduce(reticulate::import("numpy")$minimum, args)
-}
-
-#' @rdname starsim-functions
-#' @export
-pmax <- function(..., na.rm = FALSE) {
-  args <- list(...)
-  if (!any(vapply(args, is_expr, logical(1)))) return(base::pmax(..., na.rm = na.rm))
-  Reduce(reticulate::import("numpy")$maximum, args)
-}
 
 ss_jit <- ss_function("jit")
 

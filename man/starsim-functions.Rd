@@ -28,8 +28,6 @@
 \alias{vaccinate}
 \alias{modify}
 \alias{par}
-\alias{pmin}
-\alias{pmax}
 \alias{jit}
 \title{The commonly used parts of Starsim}
 \usage{
@@ -51,7 +49,7 @@ years(...)
 
 weeks(...)
 
-months(...)
+months(x, ...)
 
 per(...)
 
@@ -85,16 +83,12 @@ modify(...)
 
 par(...)
 
-pmin(..., na.rm = FALSE)
-
-pmax(..., na.rm = FALSE)
-
 jit(...)
 }
 \arguments{
 \item{...}{Arguments, as for the same function in Python.}
 
-\item{na.rm}{For \code{pmin} and \code{pmax}, as for R's own.}
+\item{x}{For \code{months}, the duration, or a date for R's own \code{months()}.}
 }
 \value{
 A Starsim object (a Python object, see \code{reticulate}).
@@ -123,8 +117,8 @@ a variable of your own is called \code{Sim}.
 \item \strong{Contacts and interventions:} \code{contacts}, \code{vaccinate}, \code{modify}
 \item \strong{Running:} \code{Sim}, \code{MultiSim}, \code{parallel}, and \code{jit} (see below)
 \item \strong{In rates:} R's math functions of an expression (\code{sqrt(I$frac)}, \code{exp()},
-\code{log()}, \code{floor()}, \code{round()}, \code{atan()}, ...) are NumPy's, as in Python;
-and \code{pmin} and \code{pmax} are \code{np.minimum()} and \code{np.maximum()} (see below)
+\code{log()}, \code{floor()}, \code{round()}, \code{atan()}, ...) are NumPy's, as in Python
+(for the smaller of two values, \code{np$minimum(x, 0.5)}, with \code{np <- reticulate::import("numpy")})
 }
 
 \code{par} is also R's \code{graphics::par()}, which it calls when it is given
@@ -133,8 +127,8 @@ first argument is a value (\code{par(0.3, bounds = c(0.1, 1))}) or it is given
 one of Starsim's keywords (\code{value}, \code{bounds}, \code{prior}, ...).
 Likewise \code{by} is also R's \code{base::by()}, which it calls when it is given
 a function (\code{by(df, df$group, summary)}); otherwise it is Starsim's
-(\code{by(age = c(0.8, 0.9, 0.95))}). \code{pmin} and \code{pmax} are R's own unless one of
-their arguments is an expression.
+(\code{by(age = c(0.8, 0.9, 0.95))}). And \code{months} is also R's \code{base::months()},
+which it calls when it is given a date (\code{months(Sys.Date())}).
 
 \code{jit(sim)} compiles a sim run as an ODE with JAX, as \code{ss.jit(sim)} does in
 Python, and returns an R function of its parameters, by name, that returns its results as
