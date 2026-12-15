@@ -117,6 +117,15 @@ msim <- parallel(fit$sim$new(solver = "binomial"), n_runs = 20)
 msim$plot()
 ```
 
+To run the model for many values of a parameter, `jit()` compiles it once (with JAX, which `install_starsim(package = "starsim[jax]")` installs) into an R function of its parameters, which runs every value at once, far faster than a sim for each. It gives each result as a matrix with a row for each value:
+
+```{r, eval=FALSE}
+run <- jit(make_sim(), results = "cases")
+cases <- run(beta = seq(0.01, 0.04, by = 0.005))$cases
+round(rowSums(cases)) # Total cases for each value of β
+#> [1]  48490 158740 181414 190967 195413 197603 198722
+```
+
 
 ## Next steps
 

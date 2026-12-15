@@ -39,7 +39,7 @@ sir <- Disease(
 )
 ```
 
-A state in a rate, like `I` in `0.3 * I`, is the share of people in it. A duration, like `days(10)`, is the average time spent in a state before leaving it. Since the duration is in days, β = 0.3 is per day, and the basic reproduction number is R0 = β × the duration = 0.3 × 10 = 3. To see the model as equations:
+A state in a rate, like `I` in `0.3 * I`, is the share of people in it. A duration, like `days(10)`, is the average time spent in a state before leaving it. Since the duration is in days, β = 0.3 is per day, and the basic reproduction number is R0 = β × the duration = 0.3 × 10 = 3. A rate can be any formula of states and parameters, with R's math functions (`sqrt(I$frac)`, `exp()`, `log()`, `floor()`, `round()`, ...) and `pmin()` and `pmax()`. To see the model as equations:
 
 ```{r, eval=FALSE}
 sir$equations()

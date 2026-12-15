@@ -177,3 +177,43 @@ test_that("A class of Starsim's can be defined in R", {
   expect_equal(as.vector(reticulate::py_to_r(sim$people$growth$wealth$values)), rep(1.32, 10), tolerance = 1e-6) # Stored as float32
   expect_error(Class("Bad", ss$Module, function(self) NULL), "by name")
 })
+
+test_that("R's math functions, pmin and pmax work in rates, as NumPy's do in Python", {
+  skip_if_no_starsim()
+  states("S I R")
+  x <- I$frac
+  np <- reticulate::import("numpy")
+  same <- function(r, py) expect_equal(reticulate::py_str(r), reticulate::py_str(py))
+  same(sqrt(x), np$sqrt(x))
+  same(abs(x), np$absolute(x))
+  same(ceiling(x), np$ceil(x))
+  same(atan(x), np$arctan(x))
+  same(round(x, 2), x$round(2L))
+  same(pmin(x, 0.5), np$minimum(x, 0.5))
+  same(pmax(x, 0.1, 0.2), np$maximum(np$maximum(x, 0.1), 0.2))
+  expect_equal(pmin(c(1, 5), c(3, 2)), c(1, 2)) # R's own for numbers
+  expect_error(cumsum(x), "can't be used in a rate")
+  sir <- Disease(
+    infection = Transition(S, I, rate = pmin(2 * sqrt(I$frac) + floor(10 * I$frac) / 100, 0.4)),
+    recovery  = Transition(I, R, dur = 10),
+    init = list(I = 0.01) # Given, since a rate that isn't linear in I isn't taken as infection
+  )
+  sim <- Sim(sir, stop = 50, verbose = 0)
+  sim$run()
+  expect_gt(max(as.data.frame(sim)$sir_I), 1000)
+})
+
+test_that("A compiled sim returns its results as R values", {
+  skip_if_no_starsim()
+  skip_if_not(reticulate::py_module_available("jax"), "JAX is not installed")
+  states("S I R")
+  beta <- par(0.3)
+  sim <- Sim(Disease(infection = Transition(S, I, rate = beta * I), recovery = Transition(I, R, dur = 10)), stop = 20, verbose = 0)
+  run <- jit(sim, results = c("I", "infection"))
+  one <- run(beta = 0.3)
+  expect_named(one, c("I", "infection"))
+  expect_length(one$I, 21)
+  many <- run(beta = c(0.2, 0.3, 0.4))
+  expect_equal(dim(many$I), c(3, 21))
+  expect_equal(many$I[2, ], one$I)
+})

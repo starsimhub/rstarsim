@@ -67,7 +67,10 @@ with_names <- function(envir, expr) {
 #'     \code{probperweek}, \code{probpermonth}, \code{probperyear}; and values by group, \code{by} (see below)
 #'   \item \strong{Demographics:} \code{birth}, \code{death}
 #'   \item \strong{Contacts and interventions:} \code{contacts}, \code{vaccinate}, \code{modify}
-#'   \item \strong{Running:} \code{Sim}, \code{MultiSim}, \code{parallel}
+#'   \item \strong{Running:} \code{Sim}, \code{MultiSim}, \code{parallel}, and \code{jit} (see below)
+#'   \item \strong{In rates:} R's math functions of an expression (\code{sqrt(I$frac)}, \code{exp()},
+#'     \code{log()}, \code{floor()}, \code{round()}, \code{atan()}, ...) are NumPy's, as in Python;
+#'     and \code{pmin} and \code{pmax} are \code{np.minimum()} and \code{np.maximum()} (see below)
 #' }
 #'
 #' \code{par} is also R's \code{graphics::par()}, which it calls when it is given
@@ -76,9 +79,17 @@ with_names <- function(envir, expr) {
 #' one of Starsim's keywords (\code{value}, \code{bounds}, \code{prior}, ...).
 #' Likewise \code{by} is also R's \code{base::by()}, which it calls when it is given
 #' a function (\code{by(df, df$group, summary)}); otherwise it is Starsim's
-#' (\code{by(age = c(0.8, 0.9, 0.95))}).
+#' (\code{by(age = c(0.8, 0.9, 0.95))}). \code{pmin} and \code{pmax} are R's own unless one of
+#' their arguments is an expression.
+#'
+#' \code{jit(sim)} compiles a sim run as an ODE with JAX, as \code{ss.jit(sim)} does in
+#' Python, and returns an R function of its parameters, by name, that returns its results as
+#' a named list: a vector for each result, or, given a vector of values, a matrix with a row
+#' for each. For a model run many times (e.g. thousands of values of a parameter), this is
+#' much faster than running a sim for each. It needs JAX (\code{install_starsim(package = "starsim[jax]")}).
 #'
 #' @param ... Arguments, as for the same function in Python.
+#' @param na.rm For \code{pmin} and \code{pmax}, as for R's own.
 #'
 #' @return A Starsim object (a Python object, see \code{reticulate}).
 #'
@@ -96,6 +107,11 @@ with_names <- function(envir, expr) {
 #' sim <- Sim(sir, stop = days(100))
 #' sim$run()
 #' plot(sim)
+#'
+#' if (reticulate::py_module_available("jax")) { # Compiled, for many runs (needs JAX)
+#'   run <- jit(sim, results = "I")
+#'   peaks <- apply(run(beta = seq(0.1, 1, by = 0.1))$I, 1, max)
+#' }
 NULL
 
 #' @rdname starsim-functions
@@ -236,6 +252,73 @@ par <- function(...) {
   keys <- if (is.null(names(args))) rep("", length(args)) else names(args)
   is_value <- length(args) && !nzchar(keys[1]) && (is.numeric(args[[1]]) || inherits(args[[1]], "python.builtin.object"))
   if (is_value || any(keys %in% par_keywords)) ss_par(...) else graphics::par(...)
+}
+
+# R's math functions of a rate's expression, as NumPy's are in Python: sqrt(I$frac) is np.sqrt(I.frac), an expression
+#' @rawNamespace S3method(Math, starsim.internals.expressions.Expr, math_expr)
+#' @noRd
+math_expr <- function(x, ...) {
+  dots <- list(...)
+  np <- reticulate::import("numpy")
+  if (.Generic == "round") { # round(x, digits), with halves to even, as R does
+    return(reticulate::py_get_attr(x, "round")(py_args(if (length(dots)) dots[[1]] else 0L)))
+  }
+  if (.Generic == "log" && length(dots)) { # log(x, base)
+    return(np$log(x) / log(dots[[1]]))
+  }
+  if (!.Generic %in% names(np_math)) {
+    stop(.Generic, "() can't be used in a rate; the functions of R that can are ", paste0(c(names(np_math), "round", "pmin", "pmax"), "()", collapse = ", "))
+  }
+  np[[np_math[[.Generic]]]](x)
+}
+
+# R's math functions and NumPy's names for them
+np_math <- c(exp = "exp", expm1 = "expm1", log = "log", log2 = "log2", log10 = "log10", log1p = "log1p", sqrt = "sqrt", abs = "absolute",
+             sign = "sign", floor = "floor", ceiling = "ceil", trunc = "trunc", sin = "sin", cos = "cos", tan = "tan", asin = "arcsin",
+             acos = "arccos", atan = "arctan", sinh = "sinh", cosh = "cosh", tanh = "tanh", asinh = "arcsinh", acosh = "arccosh", atanh = "arctanh")
+
+is_expr <- function(x) {
+  inherits(x, "starsim.internals.expressions.Expr")
+}
+
+#' @rdname starsim-functions
+#' @export
+pmin <- function(..., na.rm = FALSE) {
+  args <- list(...)
+  if (!any(vapply(args, is_expr, logical(1)))) return(base::pmin(..., na.rm = na.rm))
+  Reduce(reticulate::import("numpy")$minimum, args)
+}
+
+#' @rdname starsim-functions
+#' @export
+pmax <- function(..., na.rm = FALSE) {
+  args <- list(...)
+  if (!any(vapply(args, is_expr, logical(1)))) return(base::pmax(..., na.rm = na.rm))
+  Reduce(reticulate::import("numpy")$maximum, args)
+}
+
+ss_jit <- ss_function("jit")
+
+#' @rdname starsim-functions
+#' @export
+jit <- function(...) {
+  compiled <- ss_jit(...)
+  if (!inherits(compiled, "starsim.internals.gradients.Compiled")) {
+    return(compiled)
+  }
+  run <- function(...) r_results(do.call(compiled, py_args(list(...))))
+  attr(run, "compiled") <- compiled # Starsim's own, e.g. for its fn in JAX
+  run
+}
+
+# What a compiled sim returns, as R values: its results as a named list of vectors (one run) or matrices (a row for each run)
+r_results <- function(x) {
+  if (inherits(x, "python.builtin.dict")) {
+    keys <- unlist(reticulate::py_to_r(reticulate::import_builtins()$list(raw(x)$keys()))) # Unconverted, as Sciris gives its keys as a list
+    return(stats::setNames(lapply(keys, function(k) r_results(reticulate::py_get_item(x, k))), keys))
+  }
+  x <- reticulate::py_to_r(x)
+  if (is.array(x) && length(dim(x)) == 1) as.vector(x) else x
 }
 
 #' Make states

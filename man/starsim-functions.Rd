@@ -28,6 +28,9 @@
 \alias{vaccinate}
 \alias{modify}
 \alias{par}
+\alias{pmin}
+\alias{pmax}
+\alias{jit}
 \title{The commonly used parts of Starsim}
 \usage{
 Sim(...)
@@ -81,9 +84,17 @@ vaccinate(...)
 modify(...)
 
 par(...)
+
+pmin(..., na.rm = FALSE)
+
+pmax(..., na.rm = FALSE)
+
+jit(...)
 }
 \arguments{
 \item{...}{Arguments, as for the same function in Python.}
+
+\item{na.rm}{For \code{pmin} and \code{pmax}, as for R's own.}
 }
 \value{
 A Starsim object (a Python object, see \code{reticulate}).
@@ -110,7 +121,10 @@ a variable of your own is called \code{Sim}.
 \code{probperweek}, \code{probpermonth}, \code{probperyear}; and values by group, \code{by} (see below)
 \item \strong{Demographics:} \code{birth}, \code{death}
 \item \strong{Contacts and interventions:} \code{contacts}, \code{vaccinate}, \code{modify}
-\item \strong{Running:} \code{Sim}, \code{MultiSim}, \code{parallel}
+\item \strong{Running:} \code{Sim}, \code{MultiSim}, \code{parallel}, and \code{jit} (see below)
+\item \strong{In rates:} R's math functions of an expression (\code{sqrt(I$frac)}, \code{exp()},
+\code{log()}, \code{floor()}, \code{round()}, \code{atan()}, ...) are NumPy's, as in Python;
+and \code{pmin} and \code{pmax} are \code{np.minimum()} and \code{np.maximum()} (see below)
 }
 
 \code{par} is also R's \code{graphics::par()}, which it calls when it is given
@@ -119,7 +133,14 @@ first argument is a value (\code{par(0.3, bounds = c(0.1, 1))}) or it is given
 one of Starsim's keywords (\code{value}, \code{bounds}, \code{prior}, ...).
 Likewise \code{by} is also R's \code{base::by()}, which it calls when it is given
 a function (\code{by(df, df$group, summary)}); otherwise it is Starsim's
-(\code{by(age = c(0.8, 0.9, 0.95))}).
+(\code{by(age = c(0.8, 0.9, 0.95))}). \code{pmin} and \code{pmax} are R's own unless one of
+their arguments is an expression.
+
+\code{jit(sim)} compiles a sim run as an ODE with JAX, as \code{ss.jit(sim)} does in
+Python, and returns an R function of its parameters, by name, that returns its results as
+a named list: a vector for each result, or, given a vector of values, a matrix with a row
+for each. For a model run many times (e.g. thousands of values of a parameter), this is
+much faster than running a sim for each. It needs JAX (\code{install_starsim(package = "starsim[jax]")}).
 }
 \examples{
 \dontshow{if (starsim::starsim_available()) withAutoprint(\{ # examplesIf}
@@ -132,6 +153,11 @@ sir <- Disease(
 sim <- Sim(sir, stop = days(100))
 sim$run()
 plot(sim)
+
+if (reticulate::py_module_available("jax")) { # Compiled, for many runs (needs JAX)
+  run <- jit(sim, results = "I")
+  peaks <- apply(run(beta = seq(0.1, 1, by = 0.1))$I, 1, max)
+}
 \dontshow{\}) # examplesIf}
 }
 \seealso{

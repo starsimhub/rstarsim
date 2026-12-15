@@ -12,6 +12,8 @@
 * What these functions make is named after R's variables, as in Python: `Disease(infection, recovery)` names its transitions `infection` and `recovery`, and `beta <- par(0.3)` is the parameter `beta`, without `name=`.
 * Methods of sims, modules, multisims and fits (`sim$new()`, `disease$stratify()`, ...) take R values as these functions do, and return R values: a table as a data frame (e.g. `fit$summarize()`), and text such as `sim$equations()` and `sim$describe()` printed as text. A table that Starsim prints and returns is shown once.
 * Starsim's dictionaries (`sim$diseases`, `sim$interventions`) and a multisim's sims can be indexed by position, from 0 as in Python (`sim$interventions[[0]]`); `as.list(msim$sims)` gives the sims as an R list, e.g. to loop over.
+* R's math functions (`sqrt()`, `exp()`, `log()`, `floor()`, `round()`, `atan()`, ...), `pmin()` and `pmax()` can be used in rates, as NumPy's can in Python.
+* `jit(sim)` compiles a sim with JAX into an R function of its parameters that returns its results as R vectors, or as matrices for many values at once.
 * `ssl` is Starsim's library of diseases and networks, as `import starsim.library as ssl` in Python (`ssl$Measles()`).
 * `plot()` plots sims, multisims, fits and results on R's graphics device, so plots appear in the console, RStudio, and R Markdown alike, and figures from `sim$plot()` and the like appear when printed.
 * `as.data.frame()` gives the results of a sim or multisim as a data frame, and `summary()` summarizes them; dates are `Date`s.
