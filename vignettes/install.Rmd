@@ -48,7 +48,7 @@ To update Starsim to its latest version, use:
 reinstall_starsim()
 ```
 
-To install a particular version, give it as pip would, e.g. `reinstall_starsim(package = "starsim==4.0.0")`. (To update R-Starsim itself, run `devtools::install_github("starsimhub/rstarsim")` again.)
+To install a particular version, give it as pip would, e.g. `reinstall_starsim(package = "starsim==4.0.3")`. (To update R-Starsim itself, run `devtools::install_github("starsimhub/rstarsim")` again.)
 
 
 ## Using your own Python
@@ -57,7 +57,7 @@ If you already have Starsim installed in a Python environment of your own, skip 
 ```{r, eval=FALSE}
 library(starsim)
 load_starsim("my_env")
-#> Starsim 4.0.0 loaded from /home/me/miniconda3/envs/my_env/bin/python
+#> Starsim 4.0.3 loaded from /home/me/miniconda3/envs/my_env/bin/python
 ```
 
 For other kinds of environment (such as a virtual environment or a particular Python), use `reticulate` to choose it, e.g. `reticulate::use_virtualenv("~/my_venv")` or `reticulate::use_python("/usr/bin/python3")`, before using Starsim. It must be a version of Python that Starsim supports.

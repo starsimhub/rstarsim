@@ -25,9 +25,8 @@ jobs:
           python-version: '3.14'
 
       - name: Install Starsim
-        # A pre-release in the specifier lets pip install pre-releases; TODO: use "pip install starsim" once v4 is released
         run: |
-          pip install "starsim>=4.0.0rc1"
+          pip install "starsim>=4.0.3"
           echo "RETICULATE_PYTHON=$(which python)" >> "$GITHUB_ENV"
 
       - uses: r-lib/actions/setup-pandoc@v2

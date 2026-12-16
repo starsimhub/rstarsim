@@ -80,7 +80,7 @@ conda_env_exists <- function(envname) {
 #' @param required Logical. Whether to raise an error if the environment
 #'   cannot be activated.
 #' @param package Character. What to install, as given to pip: e.g.
-#'   \code{"starsim==4.0.0"} for a particular version, or a Git URL.
+#'   \code{"starsim==4.0.3"} for a particular version, or a Git URL.
 #' @param python_version Character. The version of Python for a new environment (any that Starsim supports).
 #' @param ask Logical. Whether to ask before installing anything.
 #'
@@ -208,7 +208,7 @@ starsim_available <- function() {
 }
 
 # The oldest version of Starsim that R-Starsim supports
-min_starsim <- "4.0.0"
+min_starsim <- "4.0.3"
 
 # Whether a version of Starsim is supported, without any pre-release suffix (e.g. 4.0.0b1), which compareVersion() can't read
 is_supported <- function(version) {

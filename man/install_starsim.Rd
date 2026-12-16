@@ -23,7 +23,7 @@ Starsim into.}
 cannot be activated.}
 
 \item{package}{Character. What to install, as given to pip: e.g.
-\code{"starsim==4.0.0"} for a particular version, or a Git URL.}
+\code{"starsim==4.0.3"} for a particular version, or a Git URL.}
 
 \item{python_version}{Character. The version of Python for a new environment (any that Starsim supports).}
 

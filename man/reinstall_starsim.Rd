@@ -13,7 +13,7 @@ reinstall_starsim(..., envname = "r-starsim", package = "starsim")
 Starsim into.}
 
 \item{package}{Character. What to install, as given to pip: e.g.
-\code{"starsim==4.0.0"} for a particular version, or a Git URL.}
+\code{"starsim==4.0.3"} for a particular version, or a Git URL.}
 }
 \value{
 \code{NULL}, invisibly; called to reinstall Starsim.
