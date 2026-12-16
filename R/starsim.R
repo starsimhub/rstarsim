@@ -208,8 +208,12 @@ starsim_available <- function() {
     if (reticulate::py_available()) {
       reticulate::py_run_string(sub("print\\((.*)\\)$", "_starsim_version = \\1", code), local = TRUE)$`_starsim_version`
     } else {
-      # Looked for in a separate Python, so this session's Python isn't chosen yet, nor its folder put first on the PATH
-      suppressWarnings(system2(session_python(), c("-c", shQuote(code)), stdout = TRUE, stderr = FALSE))
+      # Looked for in a separate Python, so this session's Python isn't chosen yet, nor its folder put first on the PATH;
+      # run as a script, as reticulate runs Python to find it
+      script <- tempfile(fileext = ".py")
+      on.exit(unlink(script))
+      writeLines(code, script)
+      suppressWarnings(system2(session_python(), shQuote(script), stdout = TRUE, stderr = FALSE))
     }
   }, error = function(e) "")
   length(version) == 1 && nzchar(version) && is_supported(version)

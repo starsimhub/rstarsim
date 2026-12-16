@@ -51,7 +51,10 @@ jobs:
         run: |
           if (!starsim::starsim_available()) { # Say why, since starsim_available() doesn't
             print(reticulate::py_discover_config())
-            print(system2(starsim:::session_python(), c("-c", shQuote("import starsim, importlib.metadata as m; print(starsim.__file__, m.version('starsim'))")), stdout = TRUE, stderr = TRUE))
+            code <- "import os, sys; print(sys.executable, sys.prefix, os.getcwd(), os.environ.get('LD_LIBRARY_PATH'), sys.path, sep='\\n'); import starsim; print(starsim.__file__)"
+            script <- tempfile(fileext = ".py")
+            writeLines(code, script)
+            for (args in list(c("-c", shQuote(code)), shQuote(script))) print(system2(starsim:::session_python(), args, stdout = TRUE, stderr = TRUE))
             stop("Starsim was not found")
           }
         shell: Rscript {0}
