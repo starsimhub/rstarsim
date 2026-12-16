@@ -131,8 +131,10 @@ R Markdown alike.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://r.starsim.org/CONTRIBUTING.md) for how to
-set up a development environment, run tests, and submit pull requests.
+See
+[CONTRIBUTING.md](https://github.com/starsimhub/rstarsim/blob/main/CONTRIBUTING.md)
+for how to set up a development environment, run tests, and submit pull
+requests.
 
 ## Contact
 

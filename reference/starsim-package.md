@@ -16,11 +16,11 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Cliff Kerr <cliff@starsim.org>
+**Maintainer**: Cliff Kerr <info@starsim.org>
 
 Authors:
 
-- Cliff Kerr <cliff@starsim.org>
+- Cliff Kerr <info@starsim.org>
 
 - Robyn Stuart <robyn@starsim.org>
 
