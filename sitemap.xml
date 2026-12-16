@@ -1,6 +1,9 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://r.starsim.org/404.html</loc></url>
+<url><loc>https://r.starsim.org/CODE_OF_CONDUCT.html</loc></url>
+<url><loc>https://r.starsim.org/CONTRIBUTING.html</loc></url>
 <url><loc>https://r.starsim.org/LICENSE-text.html</loc></url>
+<url><loc>https://r.starsim.org/LICENSE.html</loc></url>
 <url><loc>https://r.starsim.org/articles/advanced.html</loc></url>
 <url><loc>https://r.starsim.org/articles/index.html</loc></url>
 <url><loc>https://r.starsim.org/articles/install.html</loc></url>
@@ -8,9 +11,20 @@
 <url><loc>https://r.starsim.org/articles/troubleshooting.html</loc></url>
 <url><loc>https://r.starsim.org/authors.html</loc></url>
 <url><loc>https://r.starsim.org/index.html</loc></url>
+<url><loc>https://r.starsim.org/news/index.html</loc></url>
+<url><loc>https://r.starsim.org/reference/Class.html</loc></url>
+<url><loc>https://r.starsim.org/reference/as.data.frame.starsim.html</loc></url>
 <url><loc>https://r.starsim.org/reference/index.html</loc></url>
-<url><loc>https://r.starsim.org/reference/init_starsim.html</loc></url>
+<url><loc>https://r.starsim.org/reference/install_starsim.html</loc></url>
 <url><loc>https://r.starsim.org/reference/load_starsim.html</loc></url>
+<url><loc>https://r.starsim.org/reference/plot.starsim.html</loc></url>
 <url><loc>https://r.starsim.org/reference/reinstall_starsim.html</loc></url>
+<url><loc>https://r.starsim.org/reference/ss.html</loc></url>
+<url><loc>https://r.starsim.org/reference/ssl.html</loc></url>
+<url><loc>https://r.starsim.org/reference/starsim-functions.html</loc></url>
+<url><loc>https://r.starsim.org/reference/starsim-package.html</loc></url>
+<url><loc>https://r.starsim.org/reference/starsim_available.html</loc></url>
+<url><loc>https://r.starsim.org/reference/states.html</loc></url>
+<url><loc>https://r.starsim.org/reference/summary.starsim.html</loc></url>
 </urlset>
 
