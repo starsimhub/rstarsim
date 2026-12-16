@@ -1,29 +1,39 @@
 Package: starsim
-Title: An R Interface to Starsim
-Version: 1.0.0
+Title: An R Interface to 'Starsim'
+Version: 2.0.0
 Authors@R: c(
     person("Cliff", "Kerr", , "cliff@starsim.org", role = c("aut", "cre")),
     person("Robyn", "Stuart", , "robyn@starsim.org", role = c("aut")),
     person("Romesh", "Abeysuriya", , "romesh.abeysuriya@burnet.edu.au", role = c("aut")),
     person("Robert", "Hinch", , "robert.hinch@gmail.com", role = c("aut")),
-    person("Daniel", "Klein", , "daniel.klein@gatesfoundation.org", role = c("aut"))
+    person("Daniel", "Klein", , "daniel.klein@gatesfoundation.org", role = c("aut")),
+    person("Bill & Melinda Gates Foundation", role = c("cph", "fnd"))
     )
-Description: Starsim is an open-source agent-based modeling framework for simulating the spread of diseases among agents via dynamic transmission networks.
+Description: An R interface to 'Starsim' <https://starsim.org>, a fast, flexible disease modeling framework written in 'Python', which runs the same model as a compartmental (ODE), stochastic, or agent-based model. Models are written and run from R, with results as data frames and plots on R graphics devices.
 URL: https://r.starsim.org/
 BugReports: https://github.com/starsimhub/rstarsim/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
-SystemRequirements: Python (>= 3.9.0)
+SystemRequirements: Python (>= 3.12)
 Config/reticulate:
   list(
     packages = list(
       list(package = "starsim")
     )
   )
-Imports: 
-    reticulate
-Suggests: 
+Imports:
+    graphics,
+    grDevices,
+    grid,
+    png,
+    reticulate (>= 1.34),
+    stats,
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

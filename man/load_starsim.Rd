@@ -6,18 +6,29 @@
 \usage{
 load_starsim(envname = "r-starsim", required = FALSE)
 }
+\arguments{
+\item{envname}{Character. The conda environment to use, or \code{FALSE} to
+use the Python that \code{reticulate} has already chosen.}
+
+\item{required}{Logical. Whether to raise an error if the environment
+cannot be activated.}
+}
+\value{
+The version of Starsim, invisibly.
+}
 \description{
-Load all components of the Starsim environment, including: \code{ss} (all
-Starsim functionality); NumPy (\code{np}), pandas (\code{pd}), Sciris (\code{sc}), and
-Matplotlib (\code{plt}), for additional Python functionality; and some of
-the core Starsim classes (e.g. \code{Sim}, \code{Disease}). After installation,
-this is the only function that needs to be called from R-Starsim;
-everything else is accessed via \code{ss}.
+Loads Starsim from the given Python environment, and says which version it
+is. This is optional: Starsim is loaded the first time it is used, from the
+environment made by \code{\link{install_starsim}} if there is one, or else
+from the Python that \code{reticulate} would use. Call this first to use
+another environment, or to check that Starsim loads.
 }
 \examples{
-\dontshow{if (FALSE) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 load_starsim()
-sim <- ss$Sim(diseases='sis', networks='random')
-sim$run()
+load_starsim("my_env")
 \dontshow{\}) # examplesIf}
+}
+\seealso{
+\code{\link{install_starsim}} to install Starsim.
 }

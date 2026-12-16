@@ -4,14 +4,30 @@
 \alias{reinstall_starsim}
 \title{Reinstall Starsim}
 \usage{
-reinstall_starsim(..., envname = "r-starsim")
+reinstall_starsim(..., envname = "r-starsim", package = "starsim")
+}
+\arguments{
+\item{...}{Passed to \code{reticulate::py_install()}.}
+
+\item{envname}{Character. The conda environment to create and install
+Starsim into.}
+
+\item{package}{Character. What to install, as given to pip: e.g.
+\code{"starsim==4.0.3"} for a particular version, or a Git URL.}
+}
+\value{
+\code{NULL}, invisibly; called to reinstall Starsim.
 }
 \description{
-Reinstalls Starsim into the current environment ("r-starsim" by default).
-You can also use this function to install Starsim into your own environment.
+Reinstalls Starsim into its conda environment: to update it, change its
+version, or repair an installation.
 }
 \examples{
-\dontshow{if (FALSE) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 reinstall_starsim()
+reinstall_starsim(package = "git+https://github.com/starsimhub/starsim.git@v4")
 \dontshow{\}) # examplesIf}
+}
+\seealso{
+\code{\link{install_starsim}} for the first installation.
 }

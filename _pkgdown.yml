@@ -3,6 +3,26 @@ url: https://r.starsim.org
 template:
   bootstrap: 5
 
+reference:
+- title: Models and sims
+  contents:
+  - starsim-functions
+  - states
+  - Class
+  - ss
+  - ssl
+- title: Results
+  contents:
+  - plot.starsim
+  - as.data.frame.starsim
+  - summary.starsim
+- title: Installation
+  contents:
+  - install_starsim
+  - reinstall_starsim
+  - load_starsim
+  - starsim_available
+
 articles:
 - title: Vignettes
   navbar: Vignettes
