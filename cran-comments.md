@@ -17,4 +17,5 @@ This is a new submission. R-Starsim is an R interface to Starsim (https://starsi
 ## Test environments
 
 - Local: Ubuntu 24.04, R 4.6.2, with and without Starsim installed
-- TODO: win-builder (devel and release), R-hub
+- GitHub Actions: Ubuntu, R release, with Starsim installed
+- win-builder: R-devel and R-release

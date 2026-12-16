@@ -3,12 +3,12 @@ Title: An R Interface to 'Starsim'
 Version: 2.0.0
 Authors@R: c(
     person("Cliff", "Kerr", , "cliff@starsim.org", role = c("aut", "cre")),
-    person("Robyn", "Stuart", , "robyn@starsim.org", role = "aut"),
-    person("Romesh", "Abeysuriya", , "romesh.abeysuriya@burnet.edu.au", role = "aut"),
-    person("Robert", "Hinch", , "robert.hinch@gmail.com", role = "aut"),
-    person("Daniel", "Klein", , "daniel.klein@gatesfoundation.org", role = "aut"),
+    person("Robyn", "Stuart", , "robyn@starsim.org", role = c("aut")),
+    person("Romesh", "Abeysuriya", , "romesh.abeysuriya@burnet.edu.au", role = c("aut")),
+    person("Robert", "Hinch", , "robert.hinch@gmail.com", role = c("aut")),
+    person("Daniel", "Klein", , "daniel.klein@gatesfoundation.org", role = c("aut")),
     person("Bill & Melinda Gates Foundation", role = c("cph", "fnd"))
-  )
+    )
 Description: An R interface to 'Starsim' <https://starsim.org>, a fast, flexible disease modeling framework written in 'Python', which runs the same model as a compartmental (ODE), stochastic, or agent-based model. Models are written and run from R, with results as data frames and plots on R graphics devices.
 URL: https://r.starsim.org/
 BugReports: https://github.com/starsimhub/rstarsim/issues
