@@ -1,0 +1,60 @@
+# Temporary: find what makes starsim_available() slow on Windows without Starsim (17 s on win-builder). Delete once done.
+on:
+  push:
+    branches: [debug-windows]
+
+name: debug-windows.yaml
+
+permissions: read-all
+
+jobs:
+  profile:
+    runs-on: windows-latest
+    name: ${{ matrix.setup }}
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: [as-is, no-python-on-path]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: local::.
+
+      - name: Hide Python and conda, as on win-builder
+        if: matrix.setup == 'no-python-on-path'
+        shell: bash
+        run: |
+          echo "PATH=$(echo "$PATH" | tr ':' '\n' | grep -viE 'python|conda' | paste -sd:)" >> "$GITHUB_ENV"
+          echo "CONDA=" >> "$GITHUB_ENV"
+
+      - name: Profile starsim_available()
+        shell: Rscript {0}
+        run: |
+          cat("python on PATH:", Sys.which(c("python", "python3", "conda")), "\n")
+          cat("CONDA:", Sys.getenv("CONDA"), "\n")
+          library(starsim)
+          Rprof("prof.out", interval = 0.01)
+          t <- system.time(a <- starsim_available())
+          Rprof(NULL)
+          cat("starsim_available():", a, "in", t[["elapsed"]], "s\n")
+          p <- summaryRprof("prof.out")$by.total
+          print(head(p[order(-p$total.time), c("total.time", "self.time")], 40))
+          cat("Second call:", system.time(starsim_available())[["elapsed"]], "s\n")
+
+      - name: Time reticulate's Python search on its own
+        shell: Rscript {0}
+        run: |
+          Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
+          time <- function(label, expr) cat(sprintf("%-28s %6.2f s\n", label, system.time(try(expr, silent = TRUE))[["elapsed"]]))
+          time("conda_binary()", reticulate::conda_binary())
+          time("conda_list()", print(reticulate::conda_list()))
+          time("py_versions_windows()", print(reticulate:::py_versions_windows()))
+          time("py_discover_config()", print(reticulate::py_discover_config()))
