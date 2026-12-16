@@ -17,11 +17,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Cliff Kerr \email{cliff@starsim.org}
+\strong{Maintainer}: Cliff Kerr \email{info@starsim.org}
 
 Authors:
 \itemize{
-  \item Cliff Kerr \email{cliff@starsim.org}
+  \item Cliff Kerr \email{info@starsim.org}
   \item Robyn Stuart \email{robyn@starsim.org}
   \item Romesh Abeysuriya \email{romesh.abeysuriya@burnet.edu.au}
   \item Robert Hinch \email{robert.hinch@gmail.com}
