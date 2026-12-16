@@ -1,7 +1,8 @@
 # Temporary: find what makes starsim_available() slow on Windows without Starsim (17 s on win-builder). Delete once done.
 on:
   push:
-    branches: [debug-windows]
+    branches: [main]
+  workflow_dispatch:
 
 name: debug-windows.yaml
 
