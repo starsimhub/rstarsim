@@ -120,6 +120,7 @@ install_starsim <- function(..., envname = "r-starsim", required = FALSE, packag
     reticulate::conda_create(envname = envname, python_version = python_version)
   }
   reticulate::use_condaenv(envname, required = required)
+  forget_python()
   message("Installing Starsim ...")
   reticulate::py_install(package, envname = envname, pip = TRUE, ...)
   invisible(NULL)
@@ -172,6 +173,7 @@ load_starsim <- function(envname = "r-starsim", required = FALSE) {
     check_envname(envname)
     if (conda_env_exists(envname) || required) {
       reticulate::use_condaenv(envname, required = required)
+      forget_python()
     }
   }
   version <- ss$`__version__`
@@ -206,20 +208,29 @@ starsim_available <- function() {
     if (reticulate::py_available()) {
       reticulate::py_run_string(sub("print\\((.*)\\)$", "_starsim_version = \\1", code), local = TRUE)$`_starsim_version`
     } else {
-      # Looked for in a separate Python, so this session's Python isn't chosen yet, nor its folder put first on the PATH,
-      # nor (with uv) a Python downloaded, which couldn't have Starsim
-      python <- local({
-        if (!nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV"))) {
-          Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
-          on.exit(Sys.unsetenv("RETICULATE_USE_MANAGED_VENV"))
-        }
-        reticulate::py_discover_config()$python
-      })
-      suppressWarnings(system2(python, c("-c", shQuote(code)), stdout = TRUE, stderr = FALSE))
+      # Looked for in a separate Python, so this session's Python isn't chosen yet, nor its folder put first on the PATH
+      suppressWarnings(system2(session_python(), c("-c", shQuote(code)), stdout = TRUE, stderr = FALSE))
     }
   }, error = function(e) "")
   length(version) == 1 && nzchar(version) && is_supported(version)
 }
+
+# The Python that reticulate would use in this session, found once: finding it starts every Python found (seconds on
+# Windows). Found again if RETICULATE_PYTHON changes, or after install_starsim() or load_starsim() (see forget_python())
+found <- new.env()
+session_python <- function() {
+  key <- Sys.getenv("RETICULATE_PYTHON")
+  if (!identical(found$key, key)) {
+    if (!nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV"))) { # Not with uv, which would download a Python, which couldn't have Starsim
+      Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
+      on.exit(Sys.unsetenv("RETICULATE_USE_MANAGED_VENV"))
+    }
+    found$python <- reticulate::py_discover_config()$python
+    found$key <- key
+  }
+  found$python
+}
+forget_python <- function() rm(list = ls(found), envir = found)
 
 # The oldest version of Starsim that R-Starsim supports
 min_starsim <- "4.0.3"

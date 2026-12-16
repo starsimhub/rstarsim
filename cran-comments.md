@@ -10,12 +10,13 @@ This is a new submission. R-Starsim is an R interface to Starsim (https://starsi
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+0 errors | 0 warnings | 1 note (2 on Windows)
 
 * This is a new submission.
+* On Windows (win-builder), the first example can take over 10 s. None of its code runs, since Starsim isn't installed there: the time is `starsim_available()` asking 'reticulate' for the Python it would use, which starts each Python it finds. This is done once per session, and the other examples take no time.
 
 ## Test environments
 
 - Local: Ubuntu 24.04, R 4.6.2, with and without Starsim installed
-- GitHub Actions: Ubuntu, R release, with Starsim installed
+- GitHub Actions: Ubuntu, macOS and Windows, R release, with Starsim installed
 - win-builder: R-devel and R-release

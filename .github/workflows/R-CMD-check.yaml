@@ -48,7 +48,12 @@ jobs:
           needs: check
 
       - name: Check that Starsim is found
-        run: stopifnot(starsim::starsim_available())
+        run: |
+          if (!starsim::starsim_available()) { # Say why, since starsim_available() doesn't
+            print(reticulate::py_discover_config())
+            print(system2(starsim:::session_python(), c("-c", shQuote("import starsim, importlib.metadata as m; print(starsim.__file__, m.version('starsim'))")), stdout = TRUE, stderr = TRUE))
+            stop("Starsim was not found")
+          }
         shell: Rscript {0}
 
       - uses: r-lib/actions/check-r-package@v2
