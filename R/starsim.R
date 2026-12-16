@@ -199,6 +199,11 @@ check_envname <- function(envname) {
 #' @examples
 #' starsim_available()
 starsim_available <- function() {
+  # Without a Python, reticulate would otherwise download one (with uv) to look in, which can't have Starsim
+  if (!reticulate::py_available() && !nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV"))) {
+    Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
+    on.exit(Sys.unsetenv("RETICULATE_USE_MANAGED_VENV"))
+  }
   isTRUE(tryCatch({
     # A package, not just a folder called "starsim" (such as this R package's, in the working directory during R CMD check),
     # which Python would import as an empty namespace package, with no origin

@@ -80,7 +80,7 @@ Everything else in Starsim is in `ss`, as `import starsim as ss` gives in Python
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a development environment, run tests, and submit pull requests.
+See [CONTRIBUTING.md](https://github.com/starsimhub/rstarsim/blob/main/CONTRIBUTING.md) for how to set up a development environment, run tests, and submit pull requests.
 
 
 ## Contact
