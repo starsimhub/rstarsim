@@ -199,17 +199,26 @@ check_envname <- function(envname) {
 #' @examples
 #' starsim_available()
 starsim_available <- function() {
-  # Without a Python, reticulate would otherwise download one (with uv) to look in, which can't have Starsim
-  if (!reticulate::py_available() && !nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV"))) {
-    Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
-    on.exit(Sys.unsetenv("RETICULATE_USE_MANAGED_VENV"))
-  }
-  isTRUE(tryCatch({
-    # A package, not just a folder called "starsim" (such as this R package's, in the working directory during R CMD check),
-    # which Python would import as an empty namespace package, with no origin
-    spec <- reticulate::import("importlib.util")$find_spec("starsim")
-    !is.null(spec) && !is.null(spec$origin) && is_supported(reticulate::import("importlib.metadata")$version("starsim"))
-  }, error = function(e) FALSE))
+  # Starsim's version, if it's a package, not just a folder called "starsim" (such as this R package's, in the working
+  # directory during R CMD check), which Python would import as an empty namespace package, with no origin
+  code <- "import importlib.util as u, importlib.metadata as m; s = u.find_spec('starsim'); print(m.version('starsim') if s and s.origin else '')"
+  version <- tryCatch({
+    if (reticulate::py_available()) {
+      reticulate::py_run_string(sub("print\\((.*)\\)$", "_starsim_version = \\1", code), local = TRUE)$`_starsim_version`
+    } else {
+      # Looked for in a separate Python, so this session's Python isn't chosen yet, nor its folder put first on the PATH,
+      # nor (with uv) a Python downloaded, which couldn't have Starsim
+      python <- local({
+        if (!nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV"))) {
+          Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
+          on.exit(Sys.unsetenv("RETICULATE_USE_MANAGED_VENV"))
+        }
+        reticulate::py_discover_config()$python
+      })
+      suppressWarnings(system2(python, c("-c", shQuote(code)), stdout = TRUE, stderr = FALSE))
+    }
+  }, error = function(e) "")
+  length(version) == 1 && nzchar(version) && is_supported(version)
 }
 
 # The oldest version of Starsim that R-Starsim supports
