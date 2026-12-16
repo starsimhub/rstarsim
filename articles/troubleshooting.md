@@ -86,7 +86,6 @@ telling R-Starsim to use it, e.g. for a conda environment called
 `my_env`:
 
 ``` r
-
 library(starsim)
 load_starsim("my_env")
 ```

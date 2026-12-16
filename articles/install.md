@@ -8,7 +8,6 @@ Python, if you don’t already have it).
     it:
 
 ``` r
-
 install.packages("devtools")
 devtools::install_github("starsimhub/rstarsim")
 ```
@@ -19,7 +18,6 @@ devtools::install_github("starsimhub/rstarsim")
     internet connection, but only needs to be done once.
 
 ``` r
-
 library(starsim)
 install_starsim()
 ```
@@ -28,7 +26,6 @@ install_starsim()
     and plotting the results:
 
 ``` r
-
 library(starsim)
 sim <- ss$demo(plot = FALSE)
 plot(sim)
@@ -42,7 +39,6 @@ need: Starsim is loaded the first time it is used.
 To update Starsim to its latest version, use:
 
 ``` r
-
 reinstall_starsim()
 ```
 
@@ -60,7 +56,6 @@ and say which environment to use before using Starsim, e.g. for a conda
 environment called `my_env`:
 
 ``` r
-
 library(starsim)
 load_starsim("my_env")
 #> Starsim 4.0.3 loaded from /home/me/miniconda3/envs/my_env/bin/python

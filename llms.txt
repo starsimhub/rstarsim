@@ -22,7 +22,6 @@ Full documentation is available at
 R-Starsim can be installed from GitHub:
 
 ``` r
-
 # install.packages("devtools")
 devtools::install_github("starsimhub/rstarsim")
 library(starsim)
@@ -49,7 +48,6 @@ share of people who are infectious, and stay infectious for 10 days on
 average:
 
 ``` r
-
 library(starsim)
 
 states("S I R") # Makes the states S, I and R
@@ -67,7 +65,6 @@ This runs the model as an ODE. To see how much an epidemic varies by
 chance, run it 20 times as a stochastic model:
 
 ``` r
-
 msim <- parallel(sim$new(solver = "binomial"), n_runs = 20)
 msim$plot()
 summary(msim)
@@ -79,7 +76,6 @@ Results are data frames, ready for plotting with ggplot2 or anything
 else:
 
 ``` r
-
 df <- as.data.frame(sim)
 head(df)
 ```

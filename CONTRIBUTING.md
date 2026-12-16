@@ -18,14 +18,12 @@ changes.
 3.  Install development dependencies:
 
     ``` r
-
     install.packages(c("devtools", "testthat", "roxygen2", "pkgdown"))
     ```
 
 4.  Install the package in development mode:
 
     ``` r
-
     devtools::load_all()
     ```
 
@@ -34,7 +32,6 @@ changes.
 R-Starsim uses `testthat` for testing. Run the test suite with:
 
 ``` r
-
 devtools::test()
 ```
 
@@ -49,14 +46,12 @@ Roxygen2 docstrings are used to generate man pages. After editing
 docstrings in `R/`, regenerate the man pages with:
 
 ``` r
-
 devtools::document()
 ```
 
 To build the pkgdown site locally:
 
 ``` r
-
 pkgdown::build_site()
 ```
 

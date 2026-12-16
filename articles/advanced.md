@@ -18,7 +18,6 @@ chance of infection per contact. This model also has an *outcome*,
 `cases`: the infections that are reported, here one in five.
 
 ``` r
-
 library(starsim)
 
 states("S I R")
@@ -65,7 +64,6 @@ with a vaccine that cuts their chance of infection by 90%, and masks,
 which cut transmission by 40% from the same day:
 
 ``` r
-
 vaccine <- vaccinate(efficacy = 0.9, who = sir$age >= 65, coverage = 0.8, when = "2025-02-01")
 masks <- modify(sir$pars$beta, multiply = 0.6, start = "2025-02-01")
 ```
@@ -75,7 +73,6 @@ with
 [`parallel()`](https://r.starsim.org/reference/starsim-functions.md):
 
 ``` r
-
 scenarios <- list("No intervention" = NULL, "Vaccine" = vaccine, "Masks" = masks)
 sims <- lapply(scenarios, function(intervention) make_sim(interventions = intervention))
 msim <- parallel(sims)
@@ -88,7 +85,6 @@ msim$plot()
 over the whole run for each scenario, as a data frame:
 
 ``` r
-
 s <- summary(msim)
 s[s$result == "sir_infection", ]
 ```
@@ -103,7 +99,6 @@ noise is drawn with the true sim’s own random seed (`rand_seed = 2`),
 since the noise in real data has nothing to do with the model’s.
 
 ``` r
-
 truth <- make_sim(pars = list(beta = 0.025), rand_seed = 2)
 truth$run()
 data <- truth$to_synthetic_data("cases", resample = "week")
@@ -118,7 +113,6 @@ be any data frame with a `date` column and a column for each result.
 result that has data:
 
 ``` r
-
 sim <- make_sim(data = data)
 fit <- sim$fit()
 fit$plot()
@@ -138,7 +132,6 @@ stochastic model, as in [A first
 model](https://r.starsim.org/articles/simple.html#many-runs):
 
 ``` r
-
 msim <- parallel(fit$sim$new(solver = "binomial"), n_runs = 20)
 msim$plot()
 ```
@@ -151,7 +144,6 @@ at once, far faster than a sim for each. It gives each result as a
 matrix with a row for each value:
 
 ``` r
-
 run <- jit(make_sim(), results = "cases")
 cases <- run(beta = seq(0.01, 0.04, by = 0.005))$cases
 round(rowSums(cases)) # Total cases for each value of β

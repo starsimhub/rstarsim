@@ -20,7 +20,6 @@ In Starsim, the compartments are *states*, and each *transition* says
 where people move from, where they move to, and how fast:
 
 ``` r
-
 library(starsim)
 
 states("S I R") # Makes the states S, I and R
@@ -42,7 +41,6 @@ functions (`sqrt(I$frac)`, [`exp()`](https://rdrr.io/r/base/Log.html),
 equations:
 
 ``` r
-
 sir$equations()
 #> dS/dt = -beta * S * I / N
 #> dI/dt =  beta * S * I / N - I / dur
@@ -54,7 +52,6 @@ sir$equations()
 To run the model, give it to a sim, with how long to run for:
 
 ``` r
-
 sim <- Sim(sir, stop = days(100))
 sim$run()
 #> Sim: sir, 10,000 people, as an ODE, days 0 to 100
@@ -81,7 +78,6 @@ every result, one row per day, with a column for each state and
 transition:
 
 ``` r
-
 df <- as.data.frame(sim)
 head(df[, 1:6])
 #>   time    sir_S    sir_I    sir_R sir_infection sir_recovery
@@ -93,7 +89,6 @@ head(df[, 1:6])
 so you can plot them however you like, e.g. with ggplot2:
 
 ``` r
-
 library(ggplot2)
 ggplot(df, aes(time)) +
   geom_line(aes(y = sir_S, colour = "Susceptible")) +
@@ -114,7 +109,6 @@ who move between states each day is random, and run it many times.
 times, each with its own random seed:
 
 ``` r
-
 msim <- parallel(sim$new(solver = "binomial"), n_runs = 20)
 msim$plot()
 ```
@@ -127,7 +121,6 @@ for each result over the whole run (the total of a transition, such as
 infections, and the final value of a state):
 
 ``` r
-
 summary(msim)
 #>          result median     low     high    mean      std
 #> 1         sir_S  544.5  482.95  610.050  541.05 37.30479
