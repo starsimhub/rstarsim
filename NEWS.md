@@ -1,6 +1,3 @@
-# R-Starsim
-
-
 ## Version 2.0.0 (2026-12-16)
 
 * R-Starsim now uses Starsim v4, in which a model is written as its states and the transitions between them, and runs as an ODE, a stochastic model, or with agents.
