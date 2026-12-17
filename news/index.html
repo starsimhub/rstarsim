@@ -43,7 +43,49 @@
       <small>Source: <a href="https://github.com/starsimhub/rstarsim/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
-  </main></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.0.0" id="version-200-2026-12-16">Version 2.0.0 (2026-12-16)<a class="anchor" aria-label="anchor" href="#version-200-2026-12-16"></a></h2>
+<ul><li>R-Starsim now uses Starsim v4, in which a model is written as its states and the transitions between them, and runs as an ODE, a stochastic model, or with agents.</li>
+<li>
+<code><a href="https://r.starsim.org/">library(starsim)</a></code> is all that’s needed: Starsim is loaded the first time it is used, and <code><a href="../reference/load_starsim.html">load_starsim()</a></code> is only needed to choose a Python environment. It no longer puts <code>ss</code>, <code>sc</code>, <code>np</code>, <code>pd</code>, <code>plt</code>, <code>os</code>, Starsim’s classes, or <code>reticulate</code>’s functions in the global environment: <code>ss</code> is part of the package, and the others can be imported with <code><a href="https://rstudio.github.io/reticulate/reference/import.html" class="external-link">reticulate::import()</a></code>.</li>
+<li>The most commonly used parts of Starsim are R functions: <code><a href="../reference/starsim-functions.html">Sim()</a></code>, <code><a href="../reference/starsim-functions.html">MultiSim()</a></code>, <code><a href="../reference/starsim-functions.html">parallel()</a></code>, <code><a href="../reference/starsim-functions.html">Disease()</a></code>, <code><a href="../reference/starsim-functions.html">Transition()</a></code>, <code><a href="../reference/starsim-functions.html">outcome()</a></code>, <code><a href="../reference/starsim-functions.html">par()</a></code>, <code><a href="../reference/starsim-functions.html">contacts()</a></code>, <code><a href="../reference/starsim-functions.html">vaccinate()</a></code>, <code><a href="../reference/starsim-functions.html">modify()</a></code>; durations, rates, and probabilities over a time (<code><a href="../reference/starsim-functions.html">days()</a></code>, <code><a href="../reference/starsim-functions.html">weeks()</a></code>, <code><a href="../reference/starsim-functions.html">months()</a></code>, <code><a href="../reference/starsim-functions.html">years()</a></code>, <code><a href="../reference/starsim-functions.html">per()</a></code>, <code><a href="../reference/starsim-functions.html">perday()</a></code>, <code><a href="../reference/starsim-functions.html">perweek()</a></code>, <code><a href="../reference/starsim-functions.html">permonth()</a></code>, <code><a href="../reference/starsim-functions.html">peryear()</a></code>, <code><a href="../reference/starsim-functions.html">probperday()</a></code>, <code><a href="../reference/starsim-functions.html">probperweek()</a></code>, <code><a href="../reference/starsim-functions.html">probpermonth()</a></code>, <code><a href="../reference/starsim-functions.html">probperyear()</a></code>); values by group (<code><a href="../reference/starsim-functions.html">by()</a></code>); and demographics (<code><a href="../reference/starsim-functions.html">birth()</a></code>, <code><a href="../reference/starsim-functions.html">death()</a></code>). They pass whole numbers to Python as integers, and named lists with numbers as names as dicts with numbers as keys. <code><a href="../reference/starsim-functions.html">par()</a></code> is also <code><a href="https://rdrr.io/r/graphics/par.html" class="external-link">graphics::par()</a></code> when given graphical parameters, and <code><a href="../reference/starsim-functions.html">by()</a></code> is also <code><a href="https://rdrr.io/r/base/by.html" class="external-link">base::by()</a></code> when given a function.</li>
+<li>
+<code>states("S I R")</code> makes the states S, I and R, and puts them in scope.</li>
+<li>
+<code><a href="../reference/Class.html">Class()</a></code> defines a class of Starsim’s in R, as <code>class Wealth(ss.Module):</code> does in Python: a module written as code, with its parameters, states, and methods as R functions, which get Starsim’s objects as they are. Starsim’s arrays and results can be indexed and assigned to with <code>[</code> and <code>[&lt;-</code>.</li>
+<li>R functions given to Starsim (e.g. as a rate) keep their arguments, which Starsim reads. Sims that call one are run one after another in the R session by <code><a href="../reference/starsim-functions.html">parallel()</a></code> and <code>msim$run()</code> (<code>workers = 1</code>, with a message), since Starsim’s worker processes can’t call R and would otherwise wait for ever.</li>
+<li>What these functions make is named after R’s variables, as in Python: <code>Disease(infection, recovery)</code> names its transitions <code>infection</code> and <code>recovery</code>, and <code>beta &lt;- par(0.3)</code> is the parameter <code>beta</code>, without <code>name=</code>.</li>
+<li>Methods of sims, modules, multisims and fits (<code>sim$new()</code>, <code>disease$stratify()</code>, …) take R values as these functions do, and return R values: a table as a data frame (e.g. <code>fit$summarize()</code>), and text such as <code>sim$equations()</code> and <code>sim$describe()</code> printed as text. A table that Starsim prints and returns is shown once.</li>
+<li>Starsim’s dictionaries (<code>sim$diseases</code>, <code>sim$interventions</code>) and a multisim’s sims can be indexed by position, from 0 as in Python (<code>sim$interventions[[0]]</code>); <code>as.list(msim$sims)</code> gives the sims as an R list, e.g. to loop over.</li>
+<li>R’s math functions (<code><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt()</a></code>, <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code>, <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">log()</a></code>, <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor()</a></code>, <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, <code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">atan()</a></code>, …) can be used in rates, as NumPy’s can in Python.</li>
+<li>
+<code>jit(sim)</code> compiles a sim with JAX into an R function of its parameters that returns its results as R vectors, or as matrices for many values at once.</li>
+<li>
+<code>ssl</code> is Starsim’s library of diseases and networks, as <code>import starsim.library as ssl</code> in Python (<code>ssl$Measles()</code>).</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> plots sims, multisims, fits and results on R’s graphics device, so plots appear in the console, RStudio, and R Markdown alike, and figures from <code>sim$plot()</code> and the like appear when printed.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> gives the results of a sim or multisim as a data frame, and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> summarizes them; dates are <code>Date</code>s.</li>
+<li>
+<code>init_starsim()</code> is renamed <code><a href="../reference/install_starsim.html">install_starsim()</a></code>, as in other packages that use Python (<code>install_tensorflow()</code>, <code>install_keras()</code>). It says what it will install and asks first in an interactive session (<code>ask = FALSE</code> to skip). It and <code><a href="../reference/reinstall_starsim.html">reinstall_starsim()</a></code> take <code>package</code>, to install a particular version of Starsim.</li>
+<li>
+<code><a href="../reference/starsim_available.html">starsim_available()</a></code> says whether a supported version of Starsim can be found, without loading it.</li>
+<li>The vignettes are rewritten for Starsim v4: a first model, then age groups, interventions, and fitting.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="version-110-2026-04-14">Version 1.1.0 (2026-04-14)<a class="anchor" aria-label="anchor" href="#version-110-2026-04-14"></a></h2>
+<ul><li>Updated to use new version of <code>reticulate</code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.0" id="version-100-2024-11-19">Version 1.0.0 (2024-11-19)<a class="anchor" aria-label="anchor" href="#version-100-2024-11-19"></a></h2>
+<ul><li>Initial release of R-Starsim, an R wrapper for <a href="https://starsim.org" class="external-link">Starsim</a>.</li>
+<li>Three exported functions: <code>init_starsim()</code>, <code><a href="../reference/reinstall_starsim.html">reinstall_starsim()</a></code>, and <code><a href="../reference/load_starsim.html">load_starsim()</a></code>.</li>
+<li>Automatic Miniconda installation and conda environment setup via <code>reticulate</code>.</li>
+<li>Convenience shortcuts for core Starsim classes (<code>Sim</code>, <code>Disease</code>, <code>Network</code>, etc.) in the global environment.</li>
+<li>Vignettes covering installation, simple usage, advanced usage (custom SEIR module), and troubleshooting.</li>
+</ul></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
