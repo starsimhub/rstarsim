@@ -2,7 +2,11 @@
 % Please edit documentation in R/methods.R
 \name{as.data.frame.starsim}
 \alias{as.data.frame.starsim}
+\alias{as.data.frame.starsim.internals.modules.Base}
 \title{Results as a data frame}
+\usage{
+\method{as.data.frame}{starsim.internals.modules.Base}(x, row.names = NULL, optional = FALSE, ...)
+}
 \arguments{
 \item{x}{A sim, multisim, or result (e.g. \code{sim$results$sir}).}
 

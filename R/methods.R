@@ -71,6 +71,8 @@ print.matplotlib.figure.Figure <- function(x, ...) {
 #' @return A data frame.
 #'
 #' @name as.data.frame.starsim
+#' @aliases as.data.frame.starsim.internals.modules.Base
+#' @usage \method{as.data.frame}{starsim.internals.modules.Base}(x, row.names = NULL, optional = FALSE, ...)
 #' @rawNamespace S3method(as.data.frame, starsim.internals.modules.Base, df_starsim)
 #' @rawNamespace S3method(as.data.frame, starsim.run.MultiSim, df_starsim)
 #' @rawNamespace S3method(as.data.frame, starsim.results.Result, df_starsim)
