@@ -1,3 +1,10 @@
+## Resubmission
+
+This is a resubmission. In this version:
+
+- `as.data.frame.starsim.Rd` has a `\usage` section (the Rd contents note on r-devel-linux-x86_64-debian-gcc).
+- `starsim_available()` no longer has 'reticulate' search for Python, which made the first example take 18 s on r-devel-windows-x86_64: R-Starsim now uses only the environment made by `install_starsim()`, a Python the user chooses, or the Python on the PATH.
+
 ## Submission
 
 This is a new submission. R-Starsim is an R interface to Starsim (https://starsim.org), a disease modeling framework written in Python, and works through 'reticulate', as 'tensorflow' and 'keras3' do.
@@ -10,10 +17,9 @@ This is a new submission. R-Starsim is an R interface to Starsim (https://starsi
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note (2 on Windows)
+0 errors | 0 warnings | 1 note
 
 * This is a new submission.
-* On Windows (win-builder), the first example can take over 10 s. None of its code runs, since Starsim isn't installed there: the time is `starsim_available()` asking 'reticulate' for the Python it would use, which starts each Python it finds. This is done once per session, and the other examples take no time.
 
 ## Test environments
 

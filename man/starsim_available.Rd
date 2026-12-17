@@ -10,9 +10,10 @@ starsim_available()
 \code{TRUE} or \code{FALSE}.
 }
 \description{
-Whether Python and a version of Starsim that R-Starsim supports can be
-found, without loading Starsim. Useful for code (e.g. examples or tests) that should only run where
-Starsim is installed.
+Whether a version of Starsim that R-Starsim supports is installed in the
+Python it uses (see \code{\link{load_starsim}}), without loading Starsim.
+Useful for code (e.g. examples or tests) that should only run where Starsim
+is installed.
 }
 \examples{
 starsim_available()

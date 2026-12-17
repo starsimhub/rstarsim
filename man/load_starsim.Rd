@@ -20,8 +20,9 @@ The version of Starsim, invisibly.
 Loads Starsim from the given Python environment, and says which version it
 is. This is optional: Starsim is loaded the first time it is used, from the
 environment made by \code{\link{install_starsim}} if there is one, or else
-from the Python that \code{reticulate} would use. Call this first to use
-another environment, or to check that Starsim loads.
+from the Python on the PATH (the one you get by typing \code{python}), or the
+one given by the \code{RETICULATE_PYTHON} environment variable. Call this first
+to use another environment, or to check that Starsim loads.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

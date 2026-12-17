@@ -28,14 +28,28 @@ ss <- NULL
 ssl <- NULL
 
 .onLoad <- function(libname, pkgname) {
-  # Prefer the environment made by install_starsim(), if there is one; RETICULATE_PYTHON or use_python() still take precedence.
-  # Its Python is looked for directly, since asking conda takes about a second
-  python <- miniconda_python("r-starsim")
-  if (!nzchar(Sys.getenv("RETICULATE_PYTHON")) && file.exists(python)) {
-    reticulate::use_python(python, required = FALSE)
+  python <- default_python()
+  if (!is.null(python)) {
+    reticulate::use_python(python, required = FALSE) # RETICULATE_PYTHON, use_python() and load_starsim() still take precedence
   }
   ss <<- reticulate::import("starsim", delay_load = list(before_load = before_load, on_load = on_load))
   ssl <<- reticulate::import("starsim.library", delay_load = list(before_load = function() ss$`__version__`)) # Starsim first, set up as above
+}
+
+# The Python that Starsim is loaded from, unless RETICULATE_PYTHON or load_starsim() says otherwise: the environment made by
+# install_starsim(), or else the Python on the PATH; NULL if neither. No other Python is searched for, which takes seconds (more
+# on Windows) and could find some other environment with an old Starsim
+default_python <- function() {
+  if (nzchar(Sys.getenv("RETICULATE_PYTHON")) || nzchar(Sys.getenv("RETICULATE_PYTHON_ENV"))) {
+    return(NULL)
+  }
+  python <- miniconda_python("r-starsim") # Looked for directly, since asking conda takes about a second
+  if (file.exists(python)) {
+    return(python)
+  }
+  pythons <- Sys.which(if (.Platform$OS.type == "windows") "python" else c("python3", "python"))
+  pythons <- pythons[nzchar(pythons) & !grepl("WindowsApps", pythons, fixed = TRUE)] # Not Windows' stand-in, which offers to install Python
+  if (length(pythons)) unname(pythons[[1]]) else NULL
 }
 
 # Plots are drawn on R's graphics device (see print.matplotlib.figure.Figure), so Matplotlib never opens windows of its own
@@ -151,8 +165,9 @@ reinstall_starsim <- function(..., envname = "r-starsim", package = "starsim") {
 #' Loads Starsim from the given Python environment, and says which version it
 #' is. This is optional: Starsim is loaded the first time it is used, from the
 #' environment made by \code{\link{install_starsim}} if there is one, or else
-#' from the Python that \code{reticulate} would use. Call this first to use
-#' another environment, or to check that Starsim loads.
+#' from the Python on the PATH (the one you get by typing \code{python}), or the
+#' one given by the \code{RETICULATE_PYTHON} environment variable. Call this first
+#' to use another environment, or to check that Starsim loads.
 #'
 #' @param envname Character. The conda environment to use, or \code{FALSE} to
 #'   use the Python that \code{reticulate} has already chosen.
@@ -187,9 +202,10 @@ check_envname <- function(envname) {
 
 #' Check whether Starsim is available
 #'
-#' Whether Python and a version of Starsim that R-Starsim supports can be
-#' found, without loading Starsim. Useful for code (e.g. examples or tests) that should only run where
-#' Starsim is installed.
+#' Whether a version of Starsim that R-Starsim supports is installed in the
+#' Python it uses (see \code{\link{load_starsim}}), without loading Starsim.
+#' Useful for code (e.g. examples or tests) that should only run where Starsim
+#' is installed.
 #'
 #' @return \code{TRUE} or \code{FALSE}.
 #'
@@ -199,10 +215,9 @@ check_envname <- function(envname) {
 #' @examples
 #' starsim_available()
 starsim_available <- function() {
-  # Without a Python, reticulate would otherwise download one (with uv) to look in, which can't have Starsim
-  if (!reticulate::py_available() && !nzchar(Sys.getenv("RETICULATE_USE_MANAGED_VENV"))) {
-    Sys.setenv(RETICULATE_USE_MANAGED_VENV = "no")
-    on.exit(Sys.unsetenv("RETICULATE_USE_MANAGED_VENV"))
+  # Without a Python running or chosen, reticulate would search for one, or download one, which couldn't have Starsim
+  if (!reticulate::py_available() && is.null(default_python()) && !nzchar(Sys.getenv("RETICULATE_PYTHON")) && !nzchar(Sys.getenv("RETICULATE_PYTHON_ENV"))) {
+    return(FALSE)
   }
   isTRUE(tryCatch({
     # A package, not just a folder called "starsim" (such as this R package's, in the working directory during R CMD check),
