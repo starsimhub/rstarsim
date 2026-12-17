@@ -16,3 +16,4 @@
 ^cran-comments\.md$
 __pycache__
 \.pyc$
+^CRAN-SUBMISSION$
