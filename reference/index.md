@@ -42,7 +42,7 @@
 
 - [`print(`*`<matplotlib.figure.Figure>`*`)`](https://r.starsim.org/reference/plot.starsim.md)
   : Plot a sim, multisim, fit, or result
-- [`as.data.frame.starsim`](https://r.starsim.org/reference/as.data.frame.starsim.md)
+- [`as.data.frame(`*`<starsim.internals.modules.Base>`*`)`](https://r.starsim.org/reference/as.data.frame.starsim.md)
   : Results as a data frame
 - [`summary(`*`<starsim.sim.Sim>`*`)`](https://r.starsim.org/reference/summary.starsim.md)
   [`summary(`*`<starsim.run.MultiSim>`*`)`](https://r.starsim.org/reference/summary.starsim.md)

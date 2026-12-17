@@ -5,6 +5,13 @@ A sim's results, one row per time point, with a column for each result
 a multisim's, one row per time point, result, scenario, and quantile.
 Dates are `Date`s.
 
+## Usage
+
+``` r
+# S3 method for class 'starsim.internals.modules.Base'
+as.data.frame(x, row.names = NULL, optional = FALSE, ...)
+```
+
 ## Arguments
 
 - x:
