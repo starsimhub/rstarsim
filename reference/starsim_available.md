@@ -1,8 +1,10 @@
 # Check whether Starsim is available
 
-Whether Python and a version of Starsim that R-Starsim supports can be
-found, without loading Starsim. Useful for code (e.g. examples or tests)
-that should only run where Starsim is installed.
+Whether a version of Starsim that R-Starsim supports is installed in the
+Python it uses (see
+[`load_starsim`](https://r.starsim.org/reference/load_starsim.md)),
+without loading Starsim. Useful for code (e.g. examples or tests) that
+should only run where Starsim is installed.
 
 ## Usage
 

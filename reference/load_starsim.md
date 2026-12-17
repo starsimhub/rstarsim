@@ -4,9 +4,10 @@ Loads Starsim from the given Python environment, and says which version
 it is. This is optional: Starsim is loaded the first time it is used,
 from the environment made by
 [`install_starsim`](https://r.starsim.org/reference/install_starsim.md)
-if there is one, or else from the Python that `reticulate` would use.
-Call this first to use another environment, or to check that Starsim
-loads.
+if there is one, or else from the Python on the PATH (the one you get by
+typing `python`), or the one given by the `RETICULATE_PYTHON`
+environment variable. Call this first to use another environment, or to
+check that Starsim loads.
 
 ## Usage
 

@@ -6,9 +6,13 @@
   states and the transitions between them, and runs as an ODE, a
   stochastic model, or with agents.
 - [`library(starsim)`](https://r.starsim.org/) is all that’s needed:
-  Starsim is loaded the first time it is used, and
+  Starsim is loaded the first time it is used, from the environment made
+  by
+  [`install_starsim()`](https://r.starsim.org/reference/install_starsim.md)
+  if there is one, or else from the Python on the PATH (no other Python
+  is searched for), and
   [`load_starsim()`](https://r.starsim.org/reference/load_starsim.md) is
-  only needed to choose a Python environment. It no longer puts `ss`,
+  only needed to choose another environment. It no longer puts `ss`,
   `sc`, `np`, `pd`, `plt`, `os`, Starsim’s classes, or `reticulate`’s
   functions in the global environment: `ss` is part of the package, and
   the others can be imported with
